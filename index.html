@@ -2050,14 +2050,14 @@
                   <label for="oldPassword">סיסמה נוכחית:</label>
                   <div class="input-wrapper">
                     <svg class="icon icon-sm input-icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <input type="password" id="oldPassword" class="form-control" placeholder="הקלד סיסמה נוכחית..." required>
+                    <input type="password" id="oldPassword" class="form-control" placeholder="הקלד סיסמה נוכחית..." autocomplete="current-password" required>
                   </div>
                 </div>
                 <div class="form-group">
                   <label for="newPassword">סיסמה חדשה:</label>
                   <div class="input-wrapper">
                     <svg class="icon icon-sm input-icon-svg" viewBox="0 0 24 24"><path d="m21 2-2 2m-1.5 1.5L13 10l-4-4-5.5 5.5a4.95 4.95 0 1 0 7 7L16 13l4.5-4.5M16 8l2 2"/></svg>
-                    <input type="password" id="newPassword" class="form-control" placeholder="הקלד סיסמה חדשה..." required>
+                    <input type="password" id="newPassword" class="form-control" placeholder="הקלד סיסמה חדשה..." autocomplete="new-password" required>
                   </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">עדכן סיסמה ושמור</button>
@@ -2137,7 +2137,7 @@
                     <label for="phonePinInput" style="font-weight: 600; font-size: 13px;">קוד סודי אישי בטלפון (PIN):</label>
                     <div class="input-wrapper">
                       <svg class="icon icon-sm input-icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                      <input type="password" id="phonePinInput" class="form-control" placeholder="4 עד 6 ספרות (למשל: 1234)" maxlength="6" pattern="[0-9]{4,6}">
+                      <input type="text" inputmode="numeric" id="phonePinInput" name="phone_pin_code" class="form-control" placeholder="4 עד 6 ספרות (למשל: 1234)" maxlength="6" pattern="[0-9]{4,6}" autocomplete="off" data-lpignore="true" spellcheck="false">
                     </div>
                     <div class="input-help">הקוד יוקש במקשי הטלפון לאימות (או השאר ריק לכניסה ישירה ללא סיסמה).</div>
                   </div>
@@ -4654,6 +4654,7 @@
               authorizedPhones: phonesList,
               pinHash: pinHash,
               pinSalt: pinSalt,
+              pinLength: pin ? pin.length : 0,
               accounts: payloadAccounts
             }
           })
@@ -4794,7 +4795,22 @@
         }
         
         showToast("מצפין מחדש את הכספת... נא להמתין", "warning");
-        
+
+        // פענוח מפתח השחזור באמצעות המפתח הישן לפני החלפת sessionKey
+        let existingRecoveryKeyRaw = currentRecoveryKeyRaw;
+        if (!existingRecoveryKeyRaw && currentVault.RecoveryKeyEncrypted) {
+          existingRecoveryKeyRaw = await decryptText(
+            currentVault.RecoveryKeyEncrypted,
+            currentVault.RecoveryKeyIv,
+            currentVault.RecoveryKeyTag,
+            oldKeyCheck
+          );
+        }
+
+        const prevVaultSnapshot = JSON.parse(JSON.stringify(currentVault));
+        const prevSessionKey = sessionKey;
+        const prevPasswordHash = currentPasswordHash;
+
         const newSalt = window.crypto.getRandomValues(new Uint8Array(16));
         const newIters = 600000;
         const newKey = await deriveKey(newP, newSalt, newIters);
@@ -4810,12 +4826,28 @@
         currentVault.AccountsEncrypted = accountsEnc.ciphertext;
         currentVault.AccountsIv = accountsEnc.iv;
         currentVault.AccountsTag = accountsEnc.tag;
+
+        if (existingRecoveryKeyRaw) {
+          const recKeyEnc = await encryptText(existingRecoveryKeyRaw, newKey);
+          currentVault.RecoveryKeyEncrypted = recKeyEnc.ciphertext;
+          currentVault.RecoveryKeyIv = recKeyEnc.iv;
+          currentVault.RecoveryKeyTag = recKeyEnc.tag;
+          currentRecoveryKeyRaw = existingRecoveryKeyRaw;
+        }
         
         sessionKey = newKey;
         const oldAuthHash = await sha256(oldP);
         currentPasswordHash = await sha256(newP);
         
-        await syncVaultToCloud(oldAuthHash);
+        const synced = await syncVaultToCloud(oldAuthHash);
+        if (!synced) {
+          currentVault = prevVaultSnapshot;
+          sessionKey = prevSessionKey;
+          currentPasswordHash = prevPasswordHash;
+          writeLocalVaultCache(false);
+          showToast("עדכון סיסמת המאסטר בענן נכשל. הסיסמה לא שונתה.", "error");
+          return;
+        }
         
         document.getElementById("changePasswordForm").reset();
         showToast("סיסמת המאסטר שונתה בהצלחה!", "success");

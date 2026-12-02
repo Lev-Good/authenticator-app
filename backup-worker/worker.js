@@ -161,9 +161,10 @@ export default {
 
         const existing = await env.VAULT_KV.get(email, "json");
         const secureClient = params.clientVersion === "secure-v1";
+        const authHash = params.authHash ? params.authHash.toString().trim() : password;
         // קישור איפוס תקף מאשר את הכתיבה גם כשגיבוב הסיסמה החדש שונה
-        // מהגיבוב השמור; אחרת נאכוף את גיבוב האימות.
-        if (secureClient && !resetRecord && existing && existing.secureAuthHash && !constantTimeEquals(password, existing.secureAuthHash)) {
+        // מהגיבוב השמור; אחרת נאכוף את גיבוב האימות (authHash הישן בעת שינוי סיסמה, או password).
+        if (secureClient && !resetRecord && existing && existing.secureAuthHash && !constantTimeEquals(authHash, existing.secureAuthHash)) {
           return jsonResponse({ success: false, message: "Unauthorized" }, 401);
         }
 
@@ -498,10 +499,14 @@ async function handleSavePhoneAccess(params, env) {
     return jsonResponse({ success: false, message: "חובה להזין לפחות מספר טלפון מורשה אחד" }, 400);
   }
 
+  const rawPinLen = Number(phoneSettings.pinLength);
+  const pinLength = (phoneSettings.pinHash && Number.isInteger(rawPinLen) && rawPinLen >= 4 && rawPinLen <= 6) ? rawPinLen : 0;
+
   const phoneRecord = {
     email: email,
     pinHash: phoneSettings.pinHash || "",
     pinSalt: phoneSettings.pinSalt || "",
+    pinLength: pinLength,
     accounts: Array.isArray(phoneSettings.accounts) ? phoneSettings.accounts : [],
     updatedAt: new Date().toISOString(),
   };
@@ -553,7 +558,7 @@ async function handleYemotCall(params, env) {
       if (unregChoice === "1") {
         if (!inputPhone) {
           return yemotTextResponse(
-            "read=t-נא הקישו את מספר הטלפון המורשה שהגדרתם בחשבונכם ולאחריו סולמית=input_phone,,10,9,10,NO,no,no,,,,,,,,no"
+            "read=t-נא הקישו את מספר הטלפון המורשה שהגדרתם בחשבונכם ולאחריו סולמית=input_phone,no,10,9,10,No,no,no,,,,,None,"
           );
         }
       } else {
@@ -564,7 +569,7 @@ async function handleYemotCall(params, env) {
     // 3. אם אין מספר יעד כלל (חסוי ולא הוקש מספר)
     if (!targetPhone) {
       return yemotTextResponse(
-        "read=t-מספר הטלפון לא מזוהה, אנא הקישו את מספר הטלפון המורשה בחשבונכם ולאחריו סולמית=input_phone,,10,9,10,NO,no,no,,,,,,,,no"
+        "read=t-מספר הטלפון לא מזוהה, אנא הקישו את מספר הטלפון המורשה בחשבונכם ולאחריו סולמית=input_phone,no,10,9,10,No,no,no,,,,,None,"
       );
     }
 
@@ -575,15 +580,22 @@ async function handleYemotCall(params, env) {
         return yemotTextResponse("id_list_message=t-לא נמצא חשבון פעיל המשויך למספר שהקשתם, אנא היכנסו לאתר ורשמו את המספר בהגדרות&hangup");
       }
       return yemotTextResponse(
-        "read=t-שלום, מספר הטלפון שממנו התקשרתם טרם הוגדר במערכת, באפשרותכם להיכנס לאתר ולהגדיר את מספר הטלפון בהגדרות החשבון, אם יש לכם חשבון פעיל עם מספר מורשה, הקישו 1 כדי להקיש את המספר והקוד הסודי שלכם, לסיום נתקו את השיחה=unreg_choice,,1,1,10,NO,no,no,,,,,,,,no"
+        "read=t-שלום, מספר הטלפון שממנו התקשרתם טרם הוגדר במערכת, באפשרותכם להיכנס לאתר ולהגדיר את מספר הטלפון בהגדרות החשבון, אם יש לכם חשבון פעיל עם מספר מורשה, הקישו 1 כדי להקיש את המספר והקוד הסודי שלכם, לסיום נתקו את השיחה=unreg_choice,no,1,1,10,No,no,no,,,,,None,"
       );
     }
 
     // 5. בדיקת קוד סודי (PIN) אם הוגדר
     if (phoneData.pinHash) {
+      const exactPinLen = (Number.isInteger(phoneData.pinLength) && phoneData.pinLength >= 4 && phoneData.pinLength <= 6)
+        ? phoneData.pinLength
+        : 0;
+      const pinMax = exactPinLen || 6;
+      const pinMin = exactPinLen || 4;
+      const pinSuffixText = exactPinLen ? "" : " ולאחריו סולמית";
+
       if (!pin) {
         return yemotTextResponse(
-          "read=t-שלום, נא הקישו את הקוד הסודי שלכם ולאחריו סולמית=pin,,6,4,10,NO,no,no,,,,,,,,no"
+          "read=t-שלום, נא הקישו את הקוד הסודי שלכם" + pinSuffixText + "=pin,no," + pinMax + "," + pinMin + ",10,No,no,no,,,,,None,"
         );
       }
 
@@ -605,7 +617,7 @@ async function handleYemotCall(params, env) {
         }
         await env.VAULT_KV.put(lockKey, JSON.stringify({ attempts }), { expirationTtl: 900 });
         return yemotTextResponse(
-          "read=t-הקוד הסודי שהוקש שגוי, נותרו לכם " + (3 - attempts) + " ניסיונות, אנא הקישו שוב ולאחריו סולמית=pin,,6,4,10,NO,no,no,,,,,,,,no"
+          "read=t-הקוד הסודי שהוקש שגוי, נותרו לכם " + (3 - attempts) + " ניסיונות, אנא הקישו שוב" + pinSuffixText + "=pin,yes," + pinMax + "," + pinMin + ",10,No,no,no,,,,,None,"
         );
       }
 
@@ -638,8 +650,9 @@ async function handleYemotCall(params, env) {
       const acc = accounts.find(a => String(a.slot) === accChoice);
       if (!acc) {
         const maxSlotDigits = Math.max(...accounts.map(a => String(a.slot || 1).length), 1);
+        const allowedSlots = accounts.map(a => a.slot).join(".");
         return yemotTextResponse(
-          "read=t-הבחירה שהוקשה אינה קיימת, אנא נסו שנית=acc_choice,no," + maxSlotDigits + ",1,7,NO,no"
+          "read=t-הבחירה שהוקשה אינה קיימת, אנא נסו שנית=acc_choice,no," + maxSlotDigits + ",1,7,NO,no,no,*/," + allowedSlots + ",,,,,no"
         );
       }
       return playOtpForAccount(acc, pin, accounts.length > 1);
@@ -668,10 +681,11 @@ function presentAccountsMenu(accounts) {
 
   // חישוב מקסימום ספרות הדרוש (לפי המספר הגבוה ביותר של החשבונות)
   const maxSlotDigits = Math.max(...accounts.map(a => String(a.slot || 1).length), 1);
+  const allowedSlots = accounts.map(a => a.slot).join(".");
 
-  // הגדרת max_digits וביטול אישור לקליטה מיידית של הבחירה
+  // הגדרת קליטה ללא בקשת אישור (מונע לחלוטין את 'לאישור הקישו 1')
   return yemotTextResponse(
-    "read=t-" + promptText + "=acc_choice,no," + maxSlotDigits + ",1,7,NO,no"
+    "read=t-" + promptText + "=acc_choice,no," + maxSlotDigits + ",1,7,NO,no,no,*/," + allowedSlots + ",,,,,no"
   );
 }
 
@@ -709,8 +723,9 @@ async function playOtpForAccount(acc, pin, hasMultipleAccounts) {
 
     const message = "t-קוד האימות עבור " + accountName + timingMsg + ".d-" + totpCode + ".t-שוב.d-" + totpCode + "." + postOptions;
 
+    // הקשה על 1 או 2 תתקבל מיד ללא כל צורך באישור
     return yemotTextResponse(
-      "read=" + message + "=post_choice,no,1,1,7,NO,no"
+      "read=" + message + "=post_choice,no,1,1,7,NO,no,no,,1.2,,,,,no"
     );
   } catch (err) {
     return yemotTextResponse("id_list_message=t-שגיאה בחישוב קוד האימות&hangup");
