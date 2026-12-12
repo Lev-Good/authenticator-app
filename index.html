@@ -1634,6 +1634,173 @@
       .account-modal-guide-col { display: none; }
       .accounts-grid { grid-template-columns: 1fr; }
     }
+
+    /* ========================================================
+       הורדת תוכנה למחשב (Landing Desktop Downloads)
+       ======================================================== */
+    .landing-downloads {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .landing-downloads-label {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .landing-download-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-download-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .btn-download-pill:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.12);
+    }
+
+    .btn-download-pill .dl-sub {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-dim);
+    }
+
+    /* ========================================================
+       באנר קופץ קטן בדף הבית (קו טלפון קולי)
+       ======================================================== */
+    .phone-promo-popup {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 950;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-right: 4px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: promoSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .phone-promo-popup.visible {
+      display: flex;
+    }
+
+    @keyframes promoSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .phone-promo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phone-promo-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .phone-promo-badge {
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--color-primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .phone-promo-close {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 16px;
+      line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .phone-promo-close:hover {
+      background: var(--bg-subtle, rgba(148, 163, 184, 0.15));
+      color: var(--text-main);
+    }
+
+    .phone-promo-text {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
+    .phone-promo-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .phone-promo-btn {
+      background: var(--color-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .phone-promo-btn:hover {
+      opacity: 0.92;
+    }
+
+    .phone-promo-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary);
+      direction: ltr;
+    }
   </style>
 </head>
 <body>
@@ -1688,6 +1855,26 @@
           <span>יצירת כספת חדשה</span>
         </button>
       </div>
+
+      <!-- הורדת התוכנה למחשב (Windows) -->
+      <div class="landing-downloads">
+        <div class="landing-downloads-label">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>להורדת תוכנת Master Authenticator למחשב (Windows v1.3.0):</span>
+        </div>
+        <div class="landing-download-links">
+          <a class="btn-download-pill" href="https://github.com/Lev-Good/authenticator-app/releases/download/v1.3.0/MasterAuthenticator.exe" download>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>גרסה למחשב (להתקנה)</span>
+            <span class="dl-sub">4.4MB</span>
+          </a>
+          <a class="btn-download-pill" href="https://github.com/Lev-Good/authenticator-app/releases/download/v1.3.0/MasterAuthenticator-Portable-SelfContained.exe" download>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v14"/><path d="m19 9-7 7-7-7"/><path d="M5 20h14"/></svg>
+            <span>גרסה ניידת לאונקי (Portable)</span>
+            <span class="dl-sub">כולל .NET 8</span>
+          </a>
+        </div>
+      </div>
     </main>
 
     <!-- גריד כרטיסי תכונות ויתרונות -->
@@ -1729,6 +1916,24 @@
     <footer class="landing-footer">
       <span>נוצר על ידי <a href="https://lev-good.github.io/Good-heart/" target="_blank">לב טוב</a> • קוד פתוח ומאובטח</span>
     </footer>
+
+    <!-- באנר קופץ קטן בדף הבית: קו טלפון קולי -->
+    <div id="phonePromoPopup" class="phone-promo-popup" role="dialog" aria-label="חדש: קבלת קודי אימות בטלפון">
+      <div class="phone-promo-header">
+        <div class="phone-promo-title">
+          <span class="phone-promo-badge">חדש! 📞</span>
+          <span>שמיעת קודי אימות בטלפון</span>
+        </div>
+        <button type="button" class="phone-promo-close" onclick="dismissPhonePromo()" title="סגור">×</button>
+      </div>
+      <p class="phone-promo-text">
+        אפשר לקבל את קודי האימות בשיחת טלפון מכל מכשיר (כולל טלפון כשר) — פשוט היכנס לכספת והפעל את האפשרות במסך <strong>הגדרות ← קו טלפון קולי</strong>.
+      </p>
+      <div class="phone-promo-actions">
+        <button type="button" class="phone-promo-btn" onclick="dismissPhonePromo(false); openAuthModal('login');">כניסה להגדרה</button>
+        <span class="phone-promo-num">077-226-7036</span>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================
@@ -3060,9 +3265,36 @@
 
     // מעבר בין מסכים ראשיים
     function showScreen(screenId) {
-      if (screenId === "dashboardScreen") closeAuthModal();
+      if (screenId === "dashboardScreen") {
+        closeAuthModal();
+        const promo = document.getElementById("phonePromoPopup");
+        if (promo) promo.classList.remove("visible");
+      }
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(screenId).classList.add("active");
+    }
+
+    const PHONE_PROMO_DISMISSED_KEY = "master_auth_phone_promo_dismissed_v1";
+
+    function initPhonePromo() {
+      try {
+        if (localStorage.getItem(PHONE_PROMO_DISMISSED_KEY) === "1") return;
+      } catch (e) {}
+      setTimeout(() => {
+        const landing = document.getElementById("landingScreen");
+        const promo = document.getElementById("phonePromoPopup");
+        if (landing && landing.classList.contains("active") && promo) {
+          promo.classList.add("visible");
+        }
+      }, 900);
+    }
+
+    function dismissPhonePromo(remember = true) {
+      const promo = document.getElementById("phonePromoPopup");
+      if (promo) promo.classList.remove("visible");
+      if (remember) {
+        try { localStorage.setItem(PHONE_PROMO_DISMISSED_KEY, "1"); } catch (e) {}
+      }
     }
 
     // שינוי הדרכה פעילה במודל לפי הטאב הנבחר (צילומי מסך)
@@ -3154,6 +3386,7 @@
       initQrDropZone();
       initTheme();
       showScreen("landingScreen");
+      initPhonePromo();
       updateSyncBadgeStatus();
       if (new URLSearchParams(location.search).get("reset")) {
         setTimeout(() => handleRecoveryLink(), 100);
