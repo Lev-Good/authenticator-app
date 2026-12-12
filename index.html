@@ -2276,12 +2276,16 @@
                 <span>ייצוא וייבוא נתונים (גיבוי ידני)</span>
               </div>
               <p class="input-help" style="margin-bottom: 16px; font-size: 13px;">
-                ייצוא של כל החשבונות, ההערות וקודי הגיבוי לקובץ מוצפן המוגן בסיסמת המאסטר שלך.
+                ייצוא של כל החשבונות, ההערות וקודי הגיבוי לקובץ מוצפן המוגן בסיסמת המאסטר שלך, או הורדה מרוכזת של כל קודי הגיבוי לשמירה מאובטחת במחשב.
               </p>
               <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <button type="button" class="btn btn-primary btn-sm" onclick="exportData()">
                   <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span>ייצוא גיבוי מוצפן</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="exportAllBackupCodes()">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                  <span>הורדת כל קודי הגיבוי (TXT)</span>
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="triggerImport()">
                   <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -2410,6 +2414,24 @@
         </div>
 
       </main>
+    </div>
+
+    <!-- באנר תזכורת להורדת קודי גיבוי -->
+    <div id="backupCodesReminderPopup" class="phone-promo-popup" role="dialog" aria-label="תזכורת להורדת קודי גיבוי">
+      <div class="phone-promo-header">
+        <div class="phone-promo-title">
+          <span class="phone-promo-badge">המלצת אבטחה 🛡️</span>
+          <span>גיבוי קודי החירום שלך</span>
+        </div>
+        <button type="button" class="phone-promo-close" onclick="dismissBackupCodesReminder()" title="הזכר לי בעוד חודש">×</button>
+      </div>
+      <p class="phone-promo-text">
+        מומלץ להוריד קובץ אחד הכולל את כל קודי הגיבוי של החשבונות שלך ולשמור אותו במחשב במקום מאובטח (למקרה חירום).
+      </p>
+      <div class="phone-promo-actions">
+        <button type="button" class="phone-promo-btn" onclick="exportAllBackupCodes(true)">הורד הכל בלחיצה אחת</button>
+        <button type="button" class="phone-promo-close" style="font-size: 12px;" onclick="dismissBackupCodesReminder()">לא עכשיו</button>
+      </div>
     </div>
   </div>
 
@@ -3918,6 +3940,8 @@
       if (totpInterval) clearInterval(totpInterval);
       if (countdownInterval) clearInterval(countdownInterval);
       showScreen("landingScreen");
+      const remPopup = document.getElementById("backupCodesReminderPopup");
+      if (remPopup) remPopup.classList.remove("visible");
       showToast("האפליקציה ננעלה בהצלחה.", "info");
       updateSyncBadgeStatus();
     }
@@ -4025,6 +4049,7 @@
       
       totpInterval = setInterval(updateCodesDisplay, 1000);
       updateCodesDisplay();
+      checkBackupCodesReminder();
     }
 
     // החלפת כרטיסיות בלוח הניהול
@@ -5118,6 +5143,134 @@
       URL.revokeObjectURL(url);
       
       showToast("קובץ הגיבוי המוצפן נוצר והורד בהצלחה! 📥", "success");
+    }
+
+    // ----------------------------------------------------
+    // הורדה מרוכזת של כל קודי הגיבוי (TXT) + תזכורת חכמה
+    // ----------------------------------------------------
+    const BACKUP_CODES_REMINDER_PREFIX = "master_auth_backup_codes_reminder_v1:";
+    const BACKUP_REMINDER_DOWNLOADED_MS = 90 * 24 * 60 * 60 * 1000; // 3 חודשים למי שהוריד
+    const BACKUP_REMINDER_DISMISSED_MS = 30 * 24 * 60 * 60 * 1000;  // חודש למי שלא הוריד
+
+    function getBackupCodesReminderKey() {
+      return BACKUP_CODES_REMINDER_PREFIX + encodeURIComponent((currentEmail || "local").trim().toLowerCase());
+    }
+
+    function readBackupCodesReminderState() {
+      try {
+        const raw = localStorage.getItem(getBackupCodesReminderKey());
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeBackupCodesReminderState(state) {
+      try {
+        localStorage.setItem(getBackupCodesReminderKey(), JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function hasAnyBackupCodes() {
+      return Array.isArray(accounts) && accounts.some(acc =>
+        Array.isArray(acc.backupCodes) && acc.backupCodes.some(c => c && c.code && c.code.trim())
+      );
+    }
+
+    function checkBackupCodesReminder() {
+      const popup = document.getElementById("backupCodesReminderPopup");
+      if (!popup || !currentEmail || !hasAnyBackupCodes()) return;
+
+      const state = readBackupCodesReminderState();
+      const now = Date.now();
+
+      if (state.lastDownloadedAt && (now - state.lastDownloadedAt) < BACKUP_REMINDER_DOWNLOADED_MS) {
+        return;
+      }
+      if (state.lastDismissedAt && (now - state.lastDismissedAt) < BACKUP_REMINDER_DISMISSED_MS) {
+        return;
+      }
+
+      setTimeout(() => {
+        const dash = document.getElementById("dashboardScreen");
+        if (dash && dash.classList.contains("active")) {
+          popup.classList.add("visible");
+        }
+      }, 1500);
+    }
+
+    function dismissBackupCodesReminder() {
+      const popup = document.getElementById("backupCodesReminderPopup");
+      if (popup) popup.classList.remove("visible");
+      const state = readBackupCodesReminderState();
+      state.lastDismissedAt = Date.now();
+      writeBackupCodesReminderState(state);
+    }
+
+    function exportAllBackupCodes(fromReminder = false) {
+      if (!sessionKey || !currentVault) return;
+
+      const accountsWithCodes = (accounts || []).filter(acc =>
+        Array.isArray(acc.backupCodes) && acc.backupCodes.some(c => c && c.code && c.code.trim())
+      );
+
+      if (accountsWithCodes.length === 0) {
+        showToast("אין קודי גיבוי שמורים בחשבונות שלך כרגע.", "info");
+        return;
+      }
+
+      const ok = confirm(
+        `קובץ קודי הגיבוי יכלול ${accountsWithCodes.length} חשבונות כטקסט קריא (לא מוצפן).\n` +
+        "מומלץ לשמור אותו במקום מאובטח או להדפיס.\n\nלהמשיך להורדה?"
+      );
+      if (!ok) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const lines = [
+        "==========================================",
+        "Master Authenticator - קודי גיבוי מרוכזים",
+        `חשבון כספת: ${currentEmail || "מקומי"}`,
+        `תאריך הפקה: ${today}`,
+        "שמור קובץ זה במקום מאובטח בלבד!",
+        "==========================================",
+        ""
+      ];
+
+      accountsWithCodes.forEach((acc, idx) => {
+        const header = `${idx + 1}. ${acc.name || "חשבון ללא שם"}` + (acc.email ? ` (${acc.email})` : "") + (acc.category ? ` [${acc.category}]` : "");
+        lines.push(header);
+        lines.push("-".repeat(Math.min(header.length, 45)));
+        let codeNum = 1;
+        acc.backupCodes.forEach(c => {
+          if (c && c.code && c.code.trim()) {
+            const status = c.used ? " [נוצל]" : "";
+            lines.push(`   ${codeNum}. ${c.code.trim()}${status}`);
+            codeNum++;
+          }
+        });
+        lines.push("");
+      });
+
+      const content = "\uFEFF" + lines.join("\r\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Master_Authenticator_Backup_Codes_${today}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const state = readBackupCodesReminderState();
+      state.lastDownloadedAt = Date.now();
+      writeBackupCodesReminderState(state);
+
+      const popup = document.getElementById("backupCodesReminderPopup");
+      if (popup) popup.classList.remove("visible");
+
+      showToast(`הורד קובץ קודי גיבוי עבור ${accountsWithCodes.length} חשבונות! 📥`, "success");
     }
 
     // טריגר העלאת קובץ ייבוא
