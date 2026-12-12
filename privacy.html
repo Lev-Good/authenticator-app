@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy – Master Authenticator</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --border: #e2e8f0;
+    }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    h1 { margin-top: 0; font-size: 26px; color: var(--primary); }
+    h2 { margin-top: 26px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p, li { color: var(--muted); font-size: 15px; }
+    ul { padding-left: 20px; }
+    .rtl { direction: rtl; text-align: right; margin-top: 40px; padding-top: 28px; border-top: 2px solid var(--border); }
+    .rtl ul { padding-left: 0; padding-right: 20px; }
+    a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .meta { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Privacy Policy – Master Authenticator</h1>
+    <div class="meta">Last updated: December 13, 2026 • Applies to the Master Authenticator Web App, Desktop App, and Chrome Extension</div>
+
+    <h2>1. Zero-Knowledge Architecture</h2>
+    <p>Master Authenticator is built on a strict Zero-Knowledge encryption model. All two-factor authentication (TOTP) secrets, account names, notes, and backup codes are encrypted locally on your device using <strong>AES-GCM-256</strong> with keys derived via <strong>PBKDF2-SHA256 (600,000 iterations)</strong> before ever leaving your browser.</p>
+    <p>We never have access to your Master Password and cannot decrypt or read your vault.</p>
+
+    <h2>2. Data Stored &amp; Processed</h2>
+    <ul>
+      <li><strong>Encrypted Cloud Vault:</strong> When you use cloud sync, only your email address, a one-way authentication hash, and your encrypted vault blob are stored on our Cloudflare Workers KV backup server so you can access your vault across devices.</li>
+      <li><strong>Chrome Extension Local &amp; Session Storage:</strong>
+        <ul>
+          <li><code>chrome.storage.session</code> (RAM only): Temporarily holds decrypted accounts while the vault is unlocked and is automatically cleared on lock, timeout, or browser close.</li>
+          <li><code>chrome.storage.local</code>: Stores non-sensitive UI preferences only (last email, theme, auto-lock timeout, favorite account IDs, usage frequency counts, and learned domain-to-account ID mappings). No master password or TOTP secrets are ever written to disk.</li>
+        </ul>
+      </li>
+      <li><strong>Active Tab URL &amp; OTP Field Detection:</strong> The Chrome Extension inspects the active tab hostname and detects OTP/2FA input fields locally in your browser solely to surface matching accounts and autofill codes upon your explicit click. Browsing history and page contents are never collected, logged, or transmitted to any server.</li>
+    </ul>
+
+    <h2>3. No Data Sharing, Tracking, or Advertising</h2>
+    <p>We do not sell, rent, or transfer user data to third parties. We do not use third-party analytics, tracking scripts, or advertising networks.</p>
+
+    <h2>4. Data Deletion &amp; Contact</h2>
+    <p>You can lock or clear local data at any time from the app or extension settings. For questions or cloud vault deletion requests, please contact the developer via <a href="https://digital.levtov.uk/" target="_blank">digital.levtov.uk</a>.</p>
+
+    <div class="rtl" lang="he">
+      <h1>מדיניות פרטיות – Master Authenticator</h1>
+      <div class="meta">עודכן לאחרונה: 13 בדצמבר 2026 • חל על האתר, תוכנת המחשב ותוסף Chrome</div>
+
+      <h2>1. אבטחת אפס-ידע (Zero-Knowledge)</h2>
+      <p>מערכת Master Authenticator פועלת במודל הצפנת אפס-ידע מחמיר. כל מפתחות האימות הדו-שלבי (TOTP), שמות החשבונות, ההערות וקודי הגיבוי מוצפנים מקומית במכשירך באמצעות <strong>AES-GCM-256</strong> עם גזירת מפתח <strong>PBKDF2-SHA256 (600,000 איטרציות)</strong> לפני שהם נשלחים לענן. למפתח או לשרת אין שום גישה לסיסמת המאסטר שלך או לתוכן הכספת.</p>
+
+      <h2>2. אילו נתונים נשמרים?</h2>
+      <ul>
+        <li><strong>גיבוי ענן מוצפן:</strong> בעת שימוש בסנכרון ענן נשמרים בשרת (Cloudflare KV) רק כתובת האימייל, גיבוב אימות חד-כיווני והכספת המוצפנת בלבד.</li>
+        <li><strong>תוסף Chrome:</strong> הכספת המפוענחת נשמרת בזיכרון הסשן בלבד (<code>chrome.storage.session</code>) ונמחקת אוטומטית בנעילה או בסגירת הדפדפן. בדיסק המקומי נשמרות רק העדפות ממשק (מצב תצוגה, מועדפים, זמן נעילה ושיוך דומיינים).</li>
+        <li><strong>זיהוי דפים ושדות קוד:</strong> זיהוי הדומיין ושדות הקוד מתבצע מקומית בדפדפן בלבד כדי להקפיץ חשבונות תואמים ולמלא קוד בלחיצתך. היסטוריית הגלישה אינה נשלחת לשום שרת.</li>
+      </ul>
+
+      <h2>3. ללא מעקב, ללא פרסומות וללא שיתוף מידע</h2>
+      <p>איננו מוכרים, משתפים או מעבירים מידע לצדדים שלישיים, ואין באתר או בתוסף כלי מעקב או פרסומות.</p>
+
+      <h2>4. יצירת קשר</h2>
+      <p>לשאלות או בקשות מחיקה ניתן לפנות דרך אתר הבית של היוצר: <a href="https://digital.levtov.uk/" target="_blank">digital.levtov.uk</a>.</p>
+    </div>
+  </div>
+</body>
+</html>
