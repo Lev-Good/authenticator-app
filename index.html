@@ -3388,6 +3388,18 @@
       showScreen("landingScreen");
       initPhonePromo();
       updateSyncBadgeStatus();
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        const landing = document.getElementById("landingScreen");
+        if (!landing || !landing.classList.contains("active")) return;
+        const authModal = document.getElementById("authModal");
+        const recoveryModal = document.getElementById("recoveryModal");
+        if ((authModal && authModal.classList.contains("active")) || (recoveryModal && recoveryModal.classList.contains("active"))) return;
+        const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "A") return;
+        e.preventDefault();
+        openAuthModal("login");
+      });
       if (new URLSearchParams(location.search).get("reset")) {
         setTimeout(() => handleRecoveryLink(), 100);
       }
