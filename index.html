@@ -1801,6 +1801,39 @@
       color: var(--color-primary);
       direction: ltr;
     }
+
+    /* באנר התקנת תוסף Chrome בדשבורד */
+    .ext-install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(79, 70, 229, 0.04));
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ext-install-banner.visible {
+      display: flex;
+    }
+
+    .ext-install-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .ext-install-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1872,6 +1905,11 @@
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v14"/><path d="m19 9-7 7-7-7"/><path d="M5 20h14"/></svg>
             <span>גרסה ניידת לאונקי (Portable)</span>
             <span class="dl-sub">כולל .NET 8</span>
+          </a>
+          <a class="btn-download-pill" href="https://chromewebstore.google.com/detail/mocfhodeadcpgngpmacphmhjphjecmkc" target="_blank" rel="noopener" style="border-color: var(--color-primary); background: rgba(99, 102, 241, 0.06);">
+            <svg class="icon icon-sm" style="color: var(--color-primary);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+            <span>תוסף ל-Chrome (התקנה בקליק)</span>
+            <span class="dl-sub">חדש!</span>
           </a>
         </div>
       </div>
@@ -2103,6 +2141,20 @@
         
         <!-- תצוגה 1: רשימת חשבונות (Accounts View) -->
         <div id="accountsView">
+          <!-- באנר התקנת תוסף Chrome לשימוש מהיר ונוח -->
+          <div id="chromeExtBanner" class="ext-install-banner">
+            <div class="ext-install-info">
+              <span class="phone-promo-badge">חדש! 🧩</span>
+              <span><strong>לשימוש קל, מהיר ונוח יותר:</strong> התקן את תוסף <strong>Master Authenticator ל-Chrome</strong> בלחיצה אחת וקבל מילוי אוטומטי של קודי האימות ישירות בדף!</span>
+            </div>
+            <div class="ext-install-actions">
+              <a class="btn btn-primary btn-sm" href="https://chromewebstore.google.com/detail/mocfhodeadcpgngpmacphmhjphjecmkc" target="_blank" rel="noopener" style="text-decoration: none;">
+                <span>התקנה מחנות Chrome ↗</span>
+              </a>
+              <button type="button" class="phone-promo-close" onclick="dismissChromeExtBanner()" title="הסתר הודעה">×</button>
+            </div>
+          </div>
+
           <div class="view-header">
             <h2 class="view-title" id="accountsCountTitle">
               <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -4050,6 +4102,24 @@
       totpInterval = setInterval(updateCodesDisplay, 1000);
       updateCodesDisplay();
       checkBackupCodesReminder();
+      initChromeExtBanner();
+    }
+
+    const CHROME_EXT_BANNER_KEY = "master_auth_chrome_ext_banner_dismissed_v1";
+
+    function initChromeExtBanner() {
+      const banner = document.getElementById("chromeExtBanner");
+      if (!banner) return;
+      try {
+        if (localStorage.getItem(CHROME_EXT_BANNER_KEY) === "1") return;
+      } catch (e) {}
+      banner.classList.add("visible");
+    }
+
+    function dismissChromeExtBanner() {
+      const banner = document.getElementById("chromeExtBanner");
+      if (banner) banner.classList.remove("visible");
+      try { localStorage.setItem(CHROME_EXT_BANNER_KEY, "1"); } catch (e) {}
     }
 
     // החלפת כרטיסיות בלוח הניהול
