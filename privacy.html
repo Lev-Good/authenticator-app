@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy – Master Authenticator</title>
+  <title>Privacy Policy – אימות דו-שלבי (2FA) לחשבונות רבים (Master Authenticator)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -30,7 +30,7 @@
       padding: 32px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
-    h1 { margin-top: 0; font-size: 26px; color: var(--primary); }
+    h1 { margin-top: 0; font-size: 25px; color: var(--primary); }
     h2 { margin-top: 26px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     p, li { color: var(--muted); font-size: 15px; }
     ul { padding-left: 20px; }
@@ -43,11 +43,11 @@
 </head>
 <body>
   <div class="container">
-    <h1>Privacy Policy – Master Authenticator</h1>
-    <div class="meta">Last updated: December 13, 2026 • Applies to the Master Authenticator Web App, Desktop App, and Chrome Extension</div>
+    <h1>Privacy Policy – אימות דו-שלבי (2FA) לחשבונות רבים (Master Authenticator)</h1>
+    <div class="meta">Last updated: December 17, 2026 • Applies to the אימות דו-שלבי (2FA) לחשבונות רבים Chrome Extension, Master Authenticator Web App, and Desktop App</div>
 
     <h2>1. Zero-Knowledge Architecture</h2>
-    <p>Master Authenticator is built on a strict Zero-Knowledge encryption model. All two-factor authentication (TOTP) secrets, account names, notes, and backup codes are encrypted locally on your device using <strong>AES-GCM-256</strong> with keys derived via <strong>PBKDF2-SHA256 (600,000 iterations)</strong> before ever leaving your browser.</p>
+    <p><strong>אימות דו-שלבי (2FA) לחשבונות רבים (Master Authenticator)</strong> is built on a strict Zero-Knowledge encryption model. All two-factor authentication (TOTP) secrets, account names, notes, and backup codes are encrypted locally on your device using <strong>AES-GCM-256</strong> with keys derived via <strong>PBKDF2-SHA256 (600,000 iterations)</strong> before ever leaving your browser.</p>
     <p>We never have access to your Master Password and cannot decrypt or read your vault.</p>
 
     <h2>2. Data Stored &amp; Processed</h2>
@@ -62,28 +62,28 @@
       <li><strong>Active Tab URL &amp; OTP Field Detection:</strong> The Chrome Extension inspects the active tab hostname and detects OTP/2FA input fields locally in your browser solely to surface matching accounts and autofill codes upon your explicit click. Browsing history and page contents are never collected, logged, or transmitted to any server.</li>
     </ul>
 
-    <h2>3. No Data Sharing, Tracking, or Advertising</h2>
-    <p>We do not sell, rent, or transfer user data to third parties. We do not use third-party analytics, tracking scripts, or advertising networks.</p>
+    <h2>3. No Personal Data Sharing or Tracking</h2>
+    <p>We do not sell, rent, or transfer personal user data or vault contents to third parties, and we do not use third-party behavioral tracking. To keep the service free, the interface may display a static non-personalized sponsored banner via Easy-Click (<code>easy-click.online</code>) without sharing any vault data, email, or browsing history.</p>
 
     <h2>4. Data Deletion &amp; Contact</h2>
     <p>You can lock or clear local data at any time from the app or extension settings. For questions or cloud vault deletion requests, please contact the developer via <a href="https://digital.levtov.uk/" target="_blank">digital.levtov.uk</a>.</p>
 
     <div class="rtl" lang="he">
-      <h1>מדיניות פרטיות – Master Authenticator</h1>
-      <div class="meta">עודכן לאחרונה: 13 בדצמבר 2026 • חל על האתר, תוכנת המחשב ותוסף Chrome</div>
+      <h1>מדיניות פרטיות – אימות דו-שלבי (2FA) לחשבונות רבים (Master Authenticator)</h1>
+      <div class="meta">עודכן לאחרונה: 17 בדצמבר 2026 • חל על התוסף ל-Chrome "אימות דו-שלבי (2FA) לחשבונות רבים", האתר ותוכנת המחשב</div>
 
       <h2>1. אבטחת אפס-ידע (Zero-Knowledge)</h2>
-      <p>מערכת Master Authenticator פועלת במודל הצפנת אפס-ידע מחמיר. כל מפתחות האימות הדו-שלבי (TOTP), שמות החשבונות, ההערות וקודי הגיבוי מוצפנים מקומית במכשירך באמצעות <strong>AES-GCM-256</strong> עם גזירת מפתח <strong>PBKDF2-SHA256 (600,000 איטרציות)</strong> לפני שהם נשלחים לענן. למפתח או לשרת אין שום גישה לסיסמת המאסטר שלך או לתוכן הכספת.</p>
+      <p>מערכת <strong>אימות דו-שלבי (2FA) לחשבונות רבים (Master Authenticator)</strong> פועלת במודל הצפנת אפס-ידע מחמיר. כל מפתחות האימות הדו-שלבי (TOTP), שמות החשבונות, ההערות וקודי הגיבוי מוצפנים מקומית במכשירך באמצעות <strong>AES-GCM-256</strong> עם גזירת מפתח <strong>PBKDF2-SHA256 (600,000 איטרציות)</strong> לפני שהם נשלחים לענן. למפתח או לשרת אין שום גישה לסיסמת המאסטר שלך או לתוכן הכספת.</p>
 
       <h2>2. אילו נתונים נשמרים?</h2>
       <ul>
         <li><strong>גיבוי ענן מוצפן:</strong> בעת שימוש בסנכרון ענן נשמרים בשרת (Cloudflare KV) רק כתובת האימייל, גיבוב אימות חד-כיווני והכספת המוצפנת בלבד.</li>
-        <li><strong>תוסף Chrome:</strong> הכספת המפוענחת נשמרת בזיכרון הסשן בלבד (<code>chrome.storage.session</code>) ונמחקת אוטומטית בנעילה או בסגירת הדפדפן. בדיסק המקומי נשמרות רק העדפות ממשק (מצב תצוגה, מועדפים, זמן נעילה ושיוך דומיינים).</li>
+        <li><strong>תוסף Chrome:</strong> הכספת המפוענחת נשמרת בזיכרון הסשן בלבד (<code>chrome.storage.session</code>) ונמחקת אוטומטית בנעילה או בסגירת הדפדפן. בדיסק המקומי נשמרות רק העדפות ממשק (מצב תצוגה, מועדפים, זמן נעילה, תדירות שימוש ושיוך דומיינים).</li>
         <li><strong>זיהוי דפים ושדות קוד:</strong> זיהוי הדומיין ושדות הקוד מתבצע מקומית בדפדפן בלבד כדי להקפיץ חשבונות תואמים ולמלא קוד בלחיצתך. היסטוריית הגלישה אינה נשלחת לשום שרת.</li>
       </ul>
 
-      <h2>3. ללא מעקב, ללא פרסומות וללא שיתוף מידע</h2>
-      <p>איננו מוכרים, משתפים או מעבירים מידע לצדדים שלישיים, ואין באתר או בתוסף כלי מעקב או פרסומות.</p>
+      <h2>3. ללא מעקב וללא שיתוף מידע אישי</h2>
+      <p>איננו מוכרים, משתפים או מעבירים מידע אישי או נתוני כספת לצדדים שלישיים. כדי לשמור על השירות חינמי, הממשק עשוי להציג באנר ממומן לא-מותאם-אישית דרך איזיקליק (<code>easy-click.online</code>) ללא העברת מידע אישי, אימייל או היסטוריית גלישה.</p>
 
       <h2>4. יצירת קשר</h2>
       <p>לשאלות או בקשות מחיקה ניתן לפנות דרך אתר הבית של היוצר: <a href="https://digital.levtov.uk/" target="_blank">digital.levtov.uk</a>.</p>
