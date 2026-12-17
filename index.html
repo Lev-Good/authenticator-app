@@ -6,7 +6,7 @@
   <title>Master Authenticator - מאמת חשבונות מרכזי ומאובטח</title>
   <meta name="description" content="כלי מאובטח ומרכזי לניהול מפתחות אימות TOTP וקודי גיבוי לחשבונות בעיצוב מינימליסטי ומודרני.">
   <!-- Content Security Policy (CSP) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://master-auth-backup.mytovmail.workers.dev https://*.workers.dev; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://easy-click.online; font-src 'self' data:; connect-src 'self' https://master-auth-backup.mytovmail.workers.dev https://*.workers.dev https://easy-click.online; object-src 'none'; base-uri 'self';">
   
   <!-- Favicon SVG -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234f46e5%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z%22/></svg>">
@@ -1833,6 +1833,65 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    /* התאמת גובה אחיד וחלק לכל כרטיסי החשבונות ולכרטיס הפרסומת הראשון */
+    .accounts-grid {
+      align-items: stretch;
+    }
+
+    .account-card {
+      min-height: 228px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .account-card.ad-account-card {
+      padding: 12px;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .ad-card-media {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      min-height: 170px;
+    }
+
+    .ad-card-media a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ad-card-media img {
+      display: block;
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+    }
+
+    .ad-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 0 2px;
+    }
+
+    .ad-card-footer a {
+      color: inherit;
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -4372,6 +4431,10 @@
         return;
       }
       
+      // הוספת כרטיס פרסומת של איזיקליק ככרטיס הראשון בגריד
+      const adCard = createEasyClickGridAdCard();
+      if (adCard) grid.appendChild(adCard);
+
       filtered.forEach(acc => {
         const card = document.createElement("div");
         card.id = `accCard_${acc.id}`;
@@ -4472,6 +4535,95 @@
       });
       
       updateCodesDisplay();
+    }
+
+    // ----------------------------------------------------
+    // פרסומות איזיקליק בכרטיס הראשון של הגריד (header -> sidebar -> story)
+    // ----------------------------------------------------
+    const EC_WEB_REF = "153";
+    const EC_WEB_BASE = "https://easy-click.online";
+    const EC_WEB_SLOTS = ["header", "sidebar", "story"];
+    let ecWebCampaigns = null;
+    let ecWebIndex = 0;
+    let ecWebLoading = false;
+    let ecWebRotateTimer = null;
+
+    function createEasyClickGridAdCard() {
+      const card = document.createElement("div");
+      card.id = "easyClickGridAdCard";
+      card.className = "account-card ad-account-card";
+      card.style.display = "none";
+      card.innerHTML = `
+        <div class="ad-card-media" id="ecGridAdMedia"></div>
+        <div class="ad-card-footer">
+          <span>תוכן ממומן</span>
+          <span>מופעל ע"י <a href="${EC_WEB_BASE}/?utm_source=powered" target="_blank" rel="noopener">איזיקליק</a></span>
+        </div>
+      `;
+
+      if (ecWebCampaigns && ecWebCampaigns.length > 0) {
+        renderEasyClickGridCampaign(card);
+      } else if (!ecWebLoading) {
+        loadEasyClickGridAds();
+      }
+      return card;
+    }
+
+    async function loadEasyClickGridAds() {
+      ecWebLoading = true;
+      const domain = window.location.hostname || "lev-good.github.io";
+      for (const slot of EC_WEB_SLOTS) {
+        try {
+          const url = `${EC_WEB_BASE}/wp-json/ad-network/v1/get-ads?slot=${encodeURIComponent(slot)}&ref=${EC_WEB_REF}&domain=${encodeURIComponent(domain)}`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const list = (data && Array.isArray(data.campaigns)) ? data.campaigns : [];
+          if (list.length === 0) continue;
+
+          ecWebCampaigns = list;
+          ecWebIndex = Math.floor(Math.random() * list.length);
+          const card = document.getElementById("easyClickGridAdCard");
+          if (card) renderEasyClickGridCampaign(card);
+
+          if (list.length > 1) {
+            if (ecWebRotateTimer) clearInterval(ecWebRotateTimer);
+            ecWebRotateTimer = setInterval(() => {
+              const c = document.getElementById("easyClickGridAdCard");
+              if (c) renderEasyClickGridCampaign(c);
+            }, 15000);
+          }
+          break;
+        } catch (e) {}
+      }
+      ecWebLoading = false;
+    }
+
+    function renderEasyClickGridCampaign(card) {
+      if (!ecWebCampaigns || ecWebCampaigns.length === 0) return;
+      const media = card.querySelector("#ecGridAdMedia");
+      if (!media) return;
+
+      const campaign = ecWebCampaigns[ecWebIndex % ecWebCampaigns.length];
+      ecWebIndex++;
+      const domain = window.location.hostname || "lev-good.github.io";
+      const imp = Math.floor(100000000 + Math.random() * 900000000);
+      const clickUrl = `${EC_WEB_BASE}/ad-click/?campaign=${encodeURIComponent(campaign.id)}&partner=${EC_WEB_REF}&domain=${encodeURIComponent(domain)}&impression=${imp}`;
+
+      media.innerHTML = "";
+      const a = document.createElement("a");
+      a.href = clickUrl;
+      a.target = "_blank";
+      a.rel = "noopener sponsored";
+      const img = document.createElement("img");
+      img.src = campaign.image;
+      img.alt = "פרסומת";
+      a.appendChild(img);
+      media.appendChild(a);
+      card.style.display = "flex";
+
+      const body = new URLSearchParams({ campaign: String(campaign.id), partner: EC_WEB_REF, domain });
+      fetch(`${EC_WEB_BASE}/wp-json/ad-network/v1/view`, { method: "POST", body, mode: "no-cors" }).catch(() => {});
     }
 
     // סינון חשבונות דינמי
